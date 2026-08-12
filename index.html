@@ -269,7 +269,7 @@
 
     <div class="bulk-bar">
       <div class="bulk-label">📋 สั่งการหลายเครื่องพร้อมกัน:</div>
-      <select class="bulk-select" id="dept-select" onchange="updateBulkCount()">
+      <select class="bulk-select" id="dept-select" onchange="updateBulkCount(); render();">
         <option value="__ALL__">ทั้งสำนักงาน</option>
       </select>
       <button class="bulk-btn bulk-shutdown" onclick="bulkAction('ปิด')">⏻ ปิด</button>
@@ -476,9 +476,16 @@ function cardHtml(p) {
   );
 }
 
+function pcMatchesDept(p) {
+  var sel = document.getElementById("dept-select");
+  if (!sel) return true;
+  var deptVal = sel.value;
+  return deptVal === "__ALL__" || p.dept === deptVal;
+}
+
 function render() {
   var onlineState = state.filter(function(p){ return p.status !== "off"; });
-  var filtered = onlineState.filter(pcMatchesFilter).filter(pcMatchesSearch);
+  var filtered = onlineState.filter(pcMatchesFilter).filter(pcMatchesSearch).filter(pcMatchesDept);
   var gridEl = document.getElementById("pc-grid");
   var groupedEl = document.getElementById("pc-grouped");
 
