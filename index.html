@@ -173,6 +173,34 @@
   .report-card .rc-desc { font-size: 11.5px; color: var(--muted); margin-bottom: 14px; line-height: 1.5; }
   .report-card button { width: 100%; padding: 9px; border-radius: 7px; background: var(--tealDim); border: 1px solid var(--teal2); color: var(--teal); font-size: 12px; font-weight: 700; }
 
+  .lb-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; height: 620px; }
+  .lb-header { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--border); background: var(--card); }
+  .lb-avatar { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, var(--teal), var(--blue)); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .lb-avatar svg { width: 20px; height: 20px; }
+  .lb-name { font-size: 14px; font-weight: 700; color: var(--white); }
+  .lb-sub { font-size: 10.5px; color: var(--muted); }
+  .lb-chat { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 12px; background: #0A1220; }
+  .lb-row { display: flex; gap: 10px; max-width: 88%; }
+  .lb-row.me { align-self: flex-end; flex-direction: row-reverse; }
+  .lb-bot-av { width: 30px; height: 30px; border-radius: 50%; background: var(--card); border: 1px solid var(--border2); flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .lb-bot-av svg { width: 16px; height: 16px; }
+  .lb-bubble { padding: 12px 15px; border-radius: 14px; font-size: 12.5px; line-height: 1.7; white-space: pre-wrap; }
+  .lb-row.bot .lb-bubble { background: var(--card); color: var(--white); border: 1px solid var(--border2); border-top-left-radius: 3px; }
+  .lb-row.me .lb-bubble { background: var(--teal); color: #062A22; font-weight: 600; border-top-right-radius: 3px; }
+  .lb-typing { display: flex; gap: 4px; padding: 4px 0; }
+  .lb-typing span { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: lbTyping 1.2s infinite; }
+  .lb-typing span:nth-child(2) { animation-delay: .2s; } .lb-typing span:nth-child(3) { animation-delay: .4s; }
+  @keyframes lbTyping { 0%,60%,100%{opacity:.3; transform:translateY(0)} 30%{opacity:1; transform:translateY(-3px)} }
+  .lb-quickrow { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--border); background: var(--card); }
+  .lb-qbtn { padding: 8px 13px; border-radius: 18px; background: var(--surface); border: 1px solid var(--border2); color: var(--white); font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+  .lb-qbtn:hover { border-color: var(--teal); color: var(--teal); }
+  .lb-qbtn.danger { border-color: #5A2020; color: var(--red); }
+  .lb-qbtn.danger:hover { background: #2A0F0F; }
+  .lb-inputrow { display: flex; gap: 10px; padding: 14px 18px; border-top: 1px solid var(--border); }
+  .lb-input { flex: 1; background: var(--bg); border: 1px solid var(--border2); border-radius: 22px; padding: 10px 18px; color: var(--white); font-size: 13px; }
+  .lb-input:focus { outline: none; border-color: var(--teal); }
+  .lb-sendbtn { background: var(--teal); color: #062A22; border: none; border-radius: 22px; padding: 10px 22px; font-weight: 700; font-size: 13px; }
+
   footer { text-align: center; padding: 26px 0 10px; font-size: 11px; color: var(--muted); }
 
   .modal-overlay { display: none; position: fixed; inset: 0; background: #000000b0; z-index: 100; align-items: center; justify-content: center; padding: 20px; }
@@ -216,6 +244,7 @@
     <button class="tab" data-tab="co2">LESS CO₂</button>
     <button class="tab" data-tab="alerts">แจ้งเตือน</button>
     <button class="tab" data-tab="reports">รายงาน</button>
+    <button class="tab" data-tab="linebot">💬 ลอง LINE Bot</button>
   </div>
 
   <div class="panel active" id="panel-overview">
@@ -301,17 +330,44 @@
       <div class="report-card">
         <div class="rc-title">📊 รายงาน LESS ประจำเดือน</div>
         <div class="rc-desc">สรุป CO₂ / kWh / ค่าไฟที่ประหยัดได้ พร้อมส่งหน่วยงานทุกเดือน ตามมาตรฐาน TGO</div>
-        <button>ดาวน์โหลด PDF (demo)</button>
+        <button onclick="fakeDownload('รายงาน LESS ประจำเดือน')">ดาวน์โหลด PDF (demo)</button>
       </div>
       <div class="report-card">
         <div class="rc-title">⭐ รายงาน OT Hero</div>
         <div class="rc-desc">สรุปรายชื่อผู้ทำงานล่วงเวลา พร้อมชั่วโมงสะสม สำหรับยกย่องและพิจารณาความดีความชอบ</div>
-        <button>ดูรายงานเต็ม (demo)</button>
+        <button onclick="switchTab('linebot'); setTimeout(function(){sendQuick('OT Hero')}, 300)">ดูรายงานเต็ม (demo)</button>
       </div>
       <div class="report-card">
         <div class="rc-title">⏱ รายงานเวลาทำงาน</div>
         <div class="rc-desc">ชั่วโมงทำงานจริง vs Idle ต่อเครื่อง คำนวณจากข้อมูล InfluxDB ย้อนหลังได้ทุกวัน</div>
-        <button>ดูรายงานเต็ม (demo)</button>
+        <button onclick="switchTab('linebot'); setTimeout(function(){sendQuick('เวลาทำงาน')}, 300)">ดูรายงานเต็ม (demo)</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-linebot">
+    <div class="lb-wrap">
+      <div class="lb-header">
+        <div class="lb-avatar"><svg viewBox="0 0 24 24" fill="none"><path d="M13 2L4.5 13.5H11L10 22L19 10H12.5L13 2Z" fill="#080E1A"/></svg></div>
+        <div>
+          <div class="lb-name">Smart PC Monitor</div>
+          <div class="lb-sub">จำลองการสนทนา — ลองพิมพ์หรือกดปุ่มด้านล่างได้เลย</div>
+        </div>
+      </div>
+      <div class="lb-chat" id="lb-chat"></div>
+      <div class="lb-quickrow" id="lb-quickrow">
+        <button class="lb-qbtn" onclick="sendQuick('สถานะ')">📊 สถานะ</button>
+        <button class="lb-qbtn" onclick="sendQuick('idle')">⏱ Idle</button>
+        <button class="lb-qbtn" onclick="sendQuick('เวลาทำงาน')">🗓 เวลาทำงาน</button>
+        <button class="lb-qbtn" onclick="sendQuick('รายงาน LESS')">🌿 LESS CO₂</button>
+        <button class="lb-qbtn" onclick="sendQuick('OT Hero')">🏅 OT Hero</button>
+        <button class="lb-qbtn" onclick="sendQuick('นโยบาย')">📄 นโยบาย</button>
+        <button class="lb-qbtn" onclick="sendQuick('คำสั่ง')">❓ คำสั่งทั้งหมด</button>
+        <button class="lb-qbtn danger" onclick="sendQuick('ปิดทั้งหมด')">⚡ ปิด Idle ทั้งหมด</button>
+      </div>
+      <div class="lb-inputrow">
+        <input class="lb-input" id="lb-input" placeholder="พิมพ์คำสั่ง เช่น สถานะ, idle, เวลาทำงาน..." onkeydown="if(event.key==='Enter')sendTyped()">
+        <button class="lb-sendbtn" onclick="sendTyped()">ส่ง</button>
       </div>
     </div>
   </div>
@@ -566,6 +622,164 @@ function updateClock() {
   var now = new Date();
   document.getElementById("clock").textContent = now.toLocaleTimeString("th-TH", {hour12:false});
 }
+
+function fakeDownload(name) {
+  showToast("📥 กำลังสร้าง " + name + "... (demo)");
+  setTimeout(function(){ showToast("✅ พร้อมดาวน์โหลดแล้ว (demo)"); }, 1200);
+}
+
+function switchTab(name) {
+  Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(t){ t.classList.remove("active"); });
+  var btn = document.querySelector('.tab[data-tab="' + name + '"]');
+  if (btn) btn.classList.add("active");
+  Array.prototype.forEach.call(document.querySelectorAll(".panel"), function(p){ p.classList.remove("active"); });
+  var panel = document.getElementById("panel-" + name);
+  if (panel) panel.classList.add("active");
+}
+
+// ── LINE Bot Simulator ──
+var lbPendingConfirm = false;
+
+function pcLabel(p) {
+  return (p.name === "SERVER" ? "SERVER" : "PC") + " (" + p.host + ") - " + p.user;
+}
+
+function fmtDate() {
+  var d = new Date();
+  return String(d.getDate()).padStart(2,'0') + "/" + String(d.getMonth()+1).padStart(2,'0') + "/" + d.getFullYear();
+}
+
+function pushBotBubble(html) {
+  var chat = document.getElementById("lb-chat");
+  var row = document.createElement("div");
+  row.className = "lb-row bot";
+  row.innerHTML = '<div class="lb-bot-av"><svg viewBox="0 0 24 24" fill="none"><path d="M13 2L4.5 13.5H11L10 22L19 10H12.5L13 2Z" fill="#00D4AA"/></svg></div><div class="lb-bubble">' + html + '</div>';
+  chat.appendChild(row);
+  chat.scrollTop = chat.scrollHeight;
+}
+function pushMeBubble(text) {
+  var chat = document.getElementById("lb-chat");
+  var row = document.createElement("div");
+  row.className = "lb-row me";
+  row.innerHTML = '<div class="lb-bubble"></div>';
+  row.querySelector(".lb-bubble").textContent = text;
+  chat.appendChild(row);
+  chat.scrollTop = chat.scrollHeight;
+}
+function showTyping(cb) {
+  var chat = document.getElementById("lb-chat");
+  var row = document.createElement("div");
+  row.className = "lb-row bot";
+  row.id = "lb-typing-row";
+  row.innerHTML = '<div class="lb-bot-av"><svg viewBox="0 0 24 24" fill="none"><path d="M13 2L4.5 13.5H11L10 22L19 10H12.5L13 2Z" fill="#00D4AA"/></svg></div><div class="lb-bubble"><div class="lb-typing"><span></span><span></span><span></span></div></div>';
+  chat.appendChild(row);
+  chat.scrollTop = chat.scrollHeight;
+  setTimeout(function(){
+    var el = document.getElementById("lb-typing-row");
+    if (el) el.remove();
+    cb();
+  }, 550 + Math.random()*350);
+}
+
+function escapeHtml(s) { return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+function botReplyFor(textRaw) {
+  var text = textRaw.trim();
+  var lower = text.toLowerCase();
+
+  // ── flow ยืนยัน PIN ค้างอยู่ ──
+  if (lbPendingConfirm) {
+    if (lower === "ยกเลิก") {
+      lbPendingConfirm = false;
+      return "❌ ยกเลิกคำสั่งแล้วครับ";
+    }
+    if (/^\d{4}$/.test(text)) {
+      lbPendingConfirm = false;
+      var idleCount = state.filter(function(p){return p.status==="idle";}).length;
+      return "✅ ยืนยันสำเร็จ!\nส่งคำสั่งปิดเครื่อง Idle ทั้งหมด " + idleCount + " เครื่องแล้วครับ\n(โหมด Demo — ไม่ได้สั่งเครื่องจริง)";
+    }
+    return "⚠️ กรุณาพิมพ์รหัส PIN 4 หลัก หรือพิมพ์ \"ยกเลิก\"";
+  }
+
+  if (lower === "สถานะ" || lower === "status") {
+    var online = state.length;
+    var idle = state.filter(function(p){return p.status==="idle";}).length;
+    var avgCpu = (state.reduce(function(s,p){return s+p.cpu;},0)/state.length).toFixed(1);
+    return "📊 สถานะระบบตอนนี้\n─────────────────\nOnline: " + online + " เครื่อง\nIdle: " + idle + " เครื่อง\nAlert: 0 เครื่อง\nCPU เฉลี่ย: " + avgCpu + "%";
+  }
+
+  if (lower === "idle") {
+    var idlePcs = state.filter(function(p){return p.status==="idle";});
+    if (!idlePcs.length) return "✅ ตอนนี้ไม่มีเครื่อง Idle เลยครับ ทุกเครื่องใช้งานอยู่";
+    var lines = idlePcs.map(function(p){ return "  ⏱ " + pcLabel(p) + " (" + p.idleMin + " นาที)"; });
+    return "⏱ PC Idle ตอนนี้ (" + idlePcs.length + " เครื่อง)\n─────────────────\n" + lines.join("\n") + "\n─────────────────\nพิมพ์ \"ปิดทั้งหมด\" เพื่อปิดทุกเครื่องที่ Idle";
+  }
+
+  if (lower === "เวลาทำงาน" || lower === "worktime") {
+    var sorted = state.slice().sort(function(a,b){ return b.cpu - a.cpu; }).slice(0,6);
+    var lines = sorted.map(function(p){
+      var active = (p.status==="idle" ? (Math.random()*0.3).toFixed(1) : (10+Math.random()*8).toFixed(1));
+      var idleH = (24 - active).toFixed(1);
+      var ot = (Math.random() > 0.6 ? " [OT " + (Math.random()*3).toFixed(1) + " ชม.]" : "");
+      return "  • " + pcLabel(p) + ": " + active + " ชม. (Idle " + idleH + " ชม.)" + ot;
+    });
+    return "⏱ เวลาทำงานวันนี้\n─────────────────\n" + lines.join("\n") + "\n─────────────────\nรวมทำงานจริง: " + (sorted.length*8.2).toFixed(1) + " ชม.";
+  }
+
+  if (lower === "รายงาน less" || lower === "less" || lower === "less report") {
+    var kwh = (26 + Math.random()*12);
+    var co2 = kwh * 0.4633;
+    var baht = kwh * 4.5;
+    return "🌿 รายงาน LESS เรือนกระจก\nวันที่ " + fmtDate() + "\n─────────────────\nPC ที่วัดได้  : " + state.length + " เครื่อง\nkWh ประหยัด  : " + kwh.toFixed(2) + " kWh\nCO₂ ลดได้    : " + co2.toFixed(3) + " กก.\nค่าไฟประหยัด : " + baht.toFixed(1) + " บาท\n─────────────────\nFactor TGO   : 0.4633 kg/kWh\nกำลังไฟ PC   : 95W/เครื่อง\n─────────────────\nสะสมปีนี้ (ประมาณ):\nCO₂: " + (co2*250).toFixed(1) + " กก./ปี\n= ปลูกต้นไม้ " + (co2*250/10.1).toFixed(1) + " ต้น/ปี";
+  }
+
+  if (lower === "ot hero" || lower === "ot") {
+    return "⭐ OT Hero วันนี้\n─────────────────\n⭐ SERVER (DESKTOP-UDQANP0) - บานศักดิ์ พิลาภูริ์ CPU:14.2% เริ่ม 17:32\n─────────────────\nขอบคุณที่ทุ่มเทให้ PEA";
+  }
+
+  if (lower === "นโยบาย" || lower === "policy") {
+    return "📋 นโยบายปัจจุบัน (เวลาราชการ)\n─────────────────\nแจ้งเตือน LINE : Idle เกิน 25 นาที\nล็อคหน้าจอ     : Idle เกิน 30 นาที\nปิดเครื่อง      : Idle เกิน 60 นาที (delay 300 วิ)\nOT เริ่มนับ     : หลัง 17:00 น. หรือวันหยุดราชการทั้งวัน";
+  }
+
+  if (lower === "คำสั่ง" || lower === "help") {
+    return "📋 คำสั่งทั้งหมด\n─────────────────\nสถานะ         ภาพรวมระบบ\nidle          เครื่องที่ Idle อยู่\nเวลาทำงาน      ชม.ทำงาน + OT\nรายงาน LESS    สรุป CO₂ วันนี้\nOT Hero       ดูใครทำ OT อยู่\nนโยบาย        นโยบายปัจจุบัน\nปิดทั้งหมด     ปิดเครื่อง Idle (ต้องยืนยัน PIN)\n─────────────────\n⚡ PEA อ่าวลึก v5.6";
+  }
+
+  if (lower === "ปิดทั้งหมด" || lower === "ปิด idle") {
+    var idleCount = state.filter(function(p){return p.status==="idle";}).length;
+    lbPendingConfirm = true;
+    return "⚠️ ยืนยันปิดเครื่อง Idle ทั้งหมด (" + idleCount + " เครื่อง)\nพิมพ์รหัส PIN 4 หลัก เพื่อยืนยัน\nหรือพิมพ์ \"ยกเลิก\"\n\n(โหมด Demo: ใส่ตัวเลข 4 หลักอะไรก็ได้)";
+  }
+
+  return "❓ ไม่เข้าใจคำสั่ง \"" + escapeHtml(text) + "\"\nพิมพ์ \"คำสั่ง\" เพื่อดูเมนูทั้งหมด";
+}
+
+function handleUserMessage(text) {
+  pushMeBubble(text);
+  showTyping(function(){
+    var reply = botReplyFor(text);
+    pushBotBubble(escapeHtml(reply).replace(/\n/g, "<br>"));
+  });
+}
+function sendQuick(cmd) { handleUserMessage(cmd); }
+function sendTyped() {
+  var inp = document.getElementById("lb-input");
+  var v = inp.value.trim();
+  if (!v) return;
+  inp.value = "";
+  handleUserMessage(v);
+}
+
+// ข้อความต้อนรับตอนเปิดแท็บ LINE Bot ครั้งแรก
+var lbWelcomed = false;
+document.getElementById("tabs").addEventListener("click", function(e) {
+  if (e.target.getAttribute && e.target.getAttribute("data-tab") === "linebot" && !lbWelcomed) {
+    lbWelcomed = true;
+    setTimeout(function(){
+      pushBotBubble("สวัสดีครับ 👋 นี่คือห้องจำลองการคุยกับ Smart PC Monitor Bot\nลองกดปุ่มด้านล่าง หรือพิมพ์คำสั่งเองได้เลยครับ เช่น \"สถานะ\" หรือ \"เวลาทำงาน\"");
+    }, 300);
+  }
+});
 
 populateDeptOptions();
 render();
