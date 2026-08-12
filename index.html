@@ -15,13 +15,14 @@
   :root {
     --bg:#080E1A; --surface:#0D1524; --card:#101D30; --border:#1A2E48; --border2:#243D5C;
     --teal:#00D4AA; --teal2:#00A882; --tealDim:#003D30;
-    --blue:#4A9EFF; --amber:#FFB830; --green:#36D68A; --gold:#FFD166;
+    --blue:#4A9EFF; --amber:#FFB830; --green:#36D68A; --gold:#FFD166; --red:#FF6B6B;
     --white:#E8F0F8; --muted:#7A96BC; --mono: 'Consolas', monospace;
   }
   .wrap { max-width: 1400px; margin: 0 auto; padding: 20px; }
+  button { font-family: inherit; cursor: pointer; }
 
   .demo-badge {
-    position: fixed; top: 14px; right: 14px; z-index: 50;
+    position: fixed; top: 14px; right: 14px; z-index: 60;
     background: #3D2A00; border: 1px solid var(--gold); color: var(--gold);
     font-family: var(--mono); font-size: 12px; font-weight: 700;
     padding: 6px 14px; border-radius: 20px; letter-spacing: 1px;
@@ -55,19 +56,20 @@
   .tabs { display: flex; gap: 4px; margin-bottom: 16px; flex-wrap: wrap; }
   .tab {
     padding: 8px 16px; border-radius: 8px; font-size: 13px; color: var(--muted);
-    border: 1px solid transparent; cursor: default;
+    border: 1px solid transparent; background: none;
   }
   .tab.active { background: var(--surface); border-color: var(--border2); color: var(--white); font-weight: 600; }
+  .tab:hover:not(.active) { color: var(--white); }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
 
   .kpi-grid { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
-  .kpi {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
-    flex: 1 1 150px; min-width: 150px;
-  }
+  .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; flex: 1 1 150px; min-width: 150px; }
   .kpi .lbl { font-size: 11.5px; color: var(--muted); margin-bottom: 8px; }
   .kpi .val { font-family: var(--mono); font-size: 24px; font-weight: 700; }
   .kpi .sub { font-size: 10.5px; color: var(--muted); margin-top: 4px; }
-  .c-white{color:var(--white)} .c-amber{color:var(--amber)} .c-red{color:#FF6B6B} .c-blue{color:var(--blue)} .c-teal{color:var(--teal)} .c-gold{color:var(--gold)}
+  .c-white{color:var(--white)} .c-amber{color:var(--amber)} .c-red{color:var(--red)} .c-blue{color:var(--blue)} .c-teal{color:var(--teal)} .c-gold{color:var(--gold)}
 
   .impact-band {
     background: linear-gradient(135deg, #061A10 0%, #0A2818 55%, #061A10 100%);
@@ -78,18 +80,45 @@
   .impact-band .val { font-family: var(--mono); font-size: 22px; font-weight: 700; color: #6EE7B7; }
   .impact-band .lbl { font-size: 11px; color: #A8C8B8; margin-top: 4px; }
 
-  .toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+  .toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap; gap: 10px; }
   .filters { display: flex; gap: 6px; }
   .filter-btn { padding: 7px 15px; border-radius: 7px; background: var(--card); border: 1px solid var(--border2); color: var(--muted); font-size: 12.5px; }
   .filter-btn.active { background: var(--teal); color: #062A22; font-weight: 700; border-color: var(--teal); }
-  .search { background: var(--surface); border: 1px solid var(--border2); border-radius: 8px; padding: 8px 14px; color: var(--muted); font-size: 12.5px; width: 220px; }
+  .toolbar-right { display: flex; align-items: center; gap: 8px; }
+  .search { background: var(--surface); border: 1px solid var(--border2); border-radius: 8px; padding: 8px 14px; color: var(--muted); font-size: 12.5px; width: 200px; }
+  .view-toggle { display: flex; border: 1px solid var(--border2); border-radius: 8px; overflow: hidden; }
+  .view-btn { padding: 8px 11px; background: var(--surface); border: none; color: var(--muted); font-size: 14px; border-right: 1px solid var(--border2); }
+  .view-btn:last-child { border-right: none; }
+  .view-btn.active { background: var(--teal); color: #062A22; }
+
+  .bulk-bar {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 14px; margin-bottom: 16px;
+  }
+  .bulk-label { font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .bulk-select {
+    background: var(--bg); border: 1px solid var(--border2); border-radius: 6px;
+    padding: 7px 10px; color: var(--white); font-size: 12.5px; font-family: inherit;
+  }
+  .bulk-btn { border-radius: 7px; padding: 7px 14px; font-size: 12px; font-weight: 700; border: 1px solid; }
+  .bulk-shutdown { background: #2A0F0F; border-color: var(--red); color: var(--red); }
+  .bulk-restart { background: #2A2210; border-color: var(--amber); color: var(--amber); }
+  .bulk-cancel { background: #10202A; border-color: var(--blue); color: var(--blue); }
+  .bulk-lock { background: #10202A; border-color: var(--blue); color: var(--blue); }
+  .bulk-force { background: var(--red); border-color: var(--red); color: #fff; }
+  .bulk-count { font-size: 11px; color: var(--muted); margin-left: auto; }
+
+  .dept-section { margin-bottom: 20px; }
+  .dept-title {
+    font-size: 13px; font-weight: 700; color: var(--teal);
+    padding: 6px 0; margin-bottom: 10px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .dept-count { font-size: 10.5px; color: var(--muted); font-weight: 400; }
 
   .pc-grid { display: flex; flex-wrap: wrap; gap: 14px; }
-  .pc-card {
-    background: var(--card); border: 1px solid var(--border); border-radius: 13px; padding: 16px;
-    position: relative; overflow: hidden;
-    flex: 1 1 220px; min-width: 220px; max-width: 280px;
-  }
+  .pc-card { background: var(--card); border: 1px solid var(--border); border-radius: 13px; padding: 16px; position: relative; overflow: hidden; flex: 1 1 220px; min-width: 220px; max-width: 280px; }
   .pc-card::before { content:''; position:absolute; top:0; left:0; width:100%; height:3px; background: var(--accent); }
   .pc-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
   .pc-name { font-size: 14.5px; font-weight: 700; color: var(--white); }
@@ -105,15 +134,61 @@
   .pc-badge { display: inline-block; margin-top: 10px; font-size: 10.5px; font-weight: 700; padding: 4px 10px; border-radius: 6px; }
   .badge-ok { background: #0A3020; color: var(--green); border: 1px solid #36D68A40; }
   .badge-idle { background: #3D2A00; color: var(--amber); border: 1px solid #FFB83040; }
+  .pc-actions { display: flex; gap: 5px; margin-top: 10px; flex-wrap: wrap; }
+  .pc-act-btn { flex: 1 1 auto; font-size: 9.5px; padding: 5px 6px; border-radius: 5px; border: 1px solid var(--border2); background: var(--surface); color: var(--muted); font-weight: 600; }
+  .pc-act-btn:hover { border-color: var(--teal); color: var(--teal); }
+
+  .pc-table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 12px; overflow: hidden; }
+  .pc-table th { text-align: left; font-size: 11px; color: var(--muted); padding: 10px 12px; background: var(--card); border-bottom: 1px solid var(--border); }
+  .pc-table td { padding: 10px 12px; font-size: 12.5px; border-bottom: 1px solid var(--border); }
+  .pc-table tr:last-child td { border-bottom: none; }
+  .status-chip { padding: 3px 9px; border-radius: 12px; font-size: 10.5px; font-weight: 700; }
+
+  .co2-hero { text-align: center; padding: 30px 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 18px; }
+  .co2-hero .big { font-family: var(--mono); font-size: 48px; font-weight: 700; color: var(--teal); }
+  .co2-hero .lbl { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .formula-box {
+    font-family: var(--mono); font-size: 17px; color: var(--teal);
+    background: #00D4AA15; border: 1px solid #00A88240; border-radius: 10px;
+    padding: 14px 20px; display: inline-block; margin: 16px 0;
+  }
+  .line-mockup {
+    background: #081F14; border: 1px solid #1A4A2A; border-radius: 12px;
+    padding: 16px 20px; max-width: 380px; margin: 0 auto;
+  }
+  .line-mockup .lm-title { font-size: 12px; color: var(--teal); font-weight: 700; margin-bottom: 10px; }
+  .line-mockup .lm-row { display: flex; justify-content: space-between; font-size: 12px; padding: 4px 0; color: #A8C8B8; }
+  .line-mockup .lm-row b { color: var(--white); }
+
+  .alert-log { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .alert-row { display: flex; gap: 12px; align-items: flex-start; padding: 13px 16px; border-bottom: 1px solid var(--border); }
+  .alert-row:last-child { border-bottom: none; }
+  .alert-icon { width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+  .alert-text { font-size: 12.5px; color: var(--white); }
+  .alert-time { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+
+  .report-grid { display: flex; flex-wrap: wrap; gap: 14px; }
+  .report-card { flex: 1 1 260px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+  .report-card .rc-title { font-size: 14px; font-weight: 700; color: var(--white); margin-bottom: 6px; }
+  .report-card .rc-desc { font-size: 11.5px; color: var(--muted); margin-bottom: 14px; line-height: 1.5; }
+  .report-card button { width: 100%; padding: 9px; border-radius: 7px; background: var(--tealDim); border: 1px solid var(--teal2); color: var(--teal); font-size: 12px; font-weight: 700; }
 
   footer { text-align: center; padding: 26px 0 10px; font-size: 11px; color: var(--muted); }
 
-  @media (max-width: 900px) {
-    .kpi { flex: 1 1 30%; }
-  }
-  @media (max-width: 520px) {
-    .kpi { flex: 1 1 45%; }
-  }
+  .modal-overlay { display: none; position: fixed; inset: 0; background: #000000b0; z-index: 100; align-items: center; justify-content: center; padding: 20px; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background: var(--surface); border: 1px solid var(--border2); border-radius: 14px; padding: 24px; max-width: 380px; width: 100%; }
+  .modal-box h3 { font-size: 16px; margin-bottom: 10px; color: var(--white); }
+  .modal-box p { font-size: 13px; color: var(--muted); margin-bottom: 16px; line-height: 1.5; }
+  .modal-pin { width: 100%; background: var(--bg); border: 1px solid var(--border2); border-radius: 8px; padding: 10px; color: var(--white); font-size: 20px; text-align: center; font-family: var(--mono); letter-spacing: 6px; margin-bottom: 14px; }
+  .modal-actions { display: flex; gap: 8px; }
+  .modal-actions button { flex: 1; padding: 10px; border-radius: 8px; font-size: 13px; font-weight: 700; border: 1px solid var(--border2); background: var(--card); color: var(--muted); }
+  .modal-actions .confirm { background: var(--red); border-color: var(--red); color: #fff; }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--card); border: 1px solid var(--teal); color: var(--teal); padding: 12px 22px; border-radius: 10px; font-size: 13px; z-index: 120; display: none; }
+  .toast.show { display: block; }
+
+  @media (max-width: 900px) { .kpi { flex: 1 1 30%; } }
+  @media (max-width: 520px) { .kpi { flex: 1 1 45%; } .search { width: 130px; } }
 </style>
 </head>
 <body>
@@ -135,57 +210,140 @@
     </div>
   </header>
 
-  <div class="tabs">
-    <div class="tab active">ภาพรวม</div>
-    <div class="tab">รายการ PC</div>
-    <div class="tab">LESS CO₂</div>
-    <div class="tab">แจ้งเตือน</div>
-    <div class="tab">รายงาน</div>
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-tab="overview">ภาพรวม</button>
+    <button class="tab" data-tab="list">รายการ PC</button>
+    <button class="tab" data-tab="co2">LESS CO₂</button>
+    <button class="tab" data-tab="alerts">แจ้งเตือน</button>
+    <button class="tab" data-tab="reports">รายงาน</button>
   </div>
 
-  <div class="kpi-grid">
-    <div class="kpi"><div class="lbl">Online</div><div class="val c-white" id="k-online">18</div><div class="sub">Idle 4 · Alert 0</div></div>
-    <div class="kpi"><div class="lbl">Idle เกิน 15 นาที</div><div class="val c-amber" id="k-idle">4</div><div class="sub">รอสั่งการ</div></div>
-    <div class="kpi"><div class="lbl">Alert / Anomaly</div><div class="val c-red">0</div><div class="sub">ML ตรวจพบ</div></div>
-    <div class="kpi"><div class="lbl">CPU เฉลี่ย</div><div class="val c-blue" id="k-cpu">7.2%</div><div class="sub">ทั้งระบบ</div></div>
-    <div class="kpi"><div class="lbl">CO₂ ลดได้วันนี้</div><div class="val c-teal" id="k-co2">14.9</div><div class="sub">กก.</div></div>
-    <div class="kpi"><div class="lbl">ค่าไฟวันนี้</div><div class="val c-gold" id="k-baht">142฿</div><div class="sub">บาท (คาดการณ์)</div></div>
-  </div>
-
-  <div class="impact-band">
-    <div><div class="val" id="i-co2today">14.9</div><div class="lbl">CO₂ วันนี้ (กก.)</div></div>
-    <div><div class="val">3,725</div><div class="lbl">CO₂ ปีนี้ (กก.)</div></div>
-    <div><div class="val">368.8</div><div class="lbl">เทียบต้นไม้ (ต้น)</div></div>
-    <div><div class="val" id="i-kwh">32.1</div><div class="lbl">kWh ประหยัด</div></div>
-  </div>
-
-  <div class="toolbar">
-    <div class="filters">
-      <div class="filter-btn active">ทั้งหมด</div>
-      <div class="filter-btn">Idle</div>
-      <div class="filter-btn">Alert</div>
-      <div class="filter-btn">ปกติ</div>
+  <div class="panel active" id="panel-overview">
+    <div class="kpi-grid">
+      <div class="kpi"><div class="lbl">Online</div><div class="val c-white" id="k-online">18</div><div class="sub">Idle 4 · Alert 0</div></div>
+      <div class="kpi"><div class="lbl">Idle เกิน 15 นาที</div><div class="val c-amber" id="k-idle">4</div><div class="sub">รอสั่งการ</div></div>
+      <div class="kpi"><div class="lbl">Alert / Anomaly</div><div class="val c-red">0</div><div class="sub">ML ตรวจพบ</div></div>
+      <div class="kpi"><div class="lbl">CPU เฉลี่ย</div><div class="val c-blue" id="k-cpu">7.2%</div><div class="sub">ทั้งระบบ</div></div>
+      <div class="kpi"><div class="lbl">CO₂ ลดได้วันนี้</div><div class="val c-teal" id="k-co2">14.9</div><div class="sub">กก.</div></div>
+      <div class="kpi"><div class="lbl">ค่าไฟวันนี้</div><div class="val c-gold" id="k-baht">142฿</div><div class="sub">บาท (คาดการณ์)</div></div>
     </div>
-    <input class="search" placeholder="ค้นหาชื่อ / แผนก..." disabled>
+
+    <div class="impact-band">
+      <div><div class="val" id="i-co2today">14.9</div><div class="lbl">CO₂ วันนี้ (กก.)</div></div>
+      <div><div class="val">3,725</div><div class="lbl">CO₂ ปีนี้ (กก.)</div></div>
+      <div><div class="val">368.8</div><div class="lbl">เทียบต้นไม้ (ต้น)</div></div>
+      <div><div class="val" id="i-kwh">32.1</div><div class="lbl">kWh ประหยัด</div></div>
+    </div>
+
+    <div class="bulk-bar">
+      <div class="bulk-label">📋 สั่งการหลายเครื่องพร้อมกัน:</div>
+      <select class="bulk-select" id="dept-select" onchange="updateBulkCount()">
+        <option value="__ALL__">ทั้งสำนักงาน</option>
+      </select>
+      <button class="bulk-btn bulk-shutdown" onclick="bulkAction('ปิด')">⏻ ปิด</button>
+      <button class="bulk-btn bulk-restart" onclick="bulkAction('รีสตาร์ท')">↺ รีสตาร์ท</button>
+      <button class="bulk-btn bulk-cancel" onclick="bulkAction('ยกเลิก')">✕ ยกเลิก</button>
+      <button class="bulk-btn bulk-lock" onclick="bulkAction('ล็อค')">🔒 ล็อค</button>
+      <button class="bulk-btn bulk-force" onclick="bulkAction('บังคับปิด')">⚡ บังคับปิด</button>
+      <div class="bulk-count" id="bulk-count">— เครื่อง (ไม่รวม SERVER)</div>
+    </div>
+
+    <div class="toolbar">
+      <div class="filters">
+        <button class="filter-btn active" data-filter="all">ทั้งหมด</button>
+        <button class="filter-btn" data-filter="idle">Idle</button>
+        <button class="filter-btn" data-filter="alert">Alert</button>
+        <button class="filter-btn" data-filter="ok">ปกติ</button>
+      </div>
+      <div class="toolbar-right">
+        <input class="search" id="search-box" placeholder="ค้นหาชื่อ / แผนก..." oninput="render()">
+        <div class="view-toggle">
+          <button class="view-btn active" data-view="grid" title="Grid">▦</button>
+          <button class="view-btn" data-view="group" title="แยกแผนก">🗂</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="pc-grid" id="pc-grid"></div>
+    <div id="pc-grouped" style="display:none"></div>
   </div>
 
-  <div class="pc-grid" id="pc-grid"></div>
+  <div class="panel" id="panel-list">
+    <table class="pc-table">
+      <thead><tr><th>เครื่อง</th><th>ผู้ใช้</th><th>แผนก</th><th>CPU</th><th>RAM</th><th>Disk</th><th>สถานะ</th></tr></thead>
+      <tbody id="pc-table-body"></tbody>
+    </table>
+  </div>
+
+  <div class="panel" id="panel-co2">
+    <div class="co2-hero">
+      <div class="big">3,725</div>
+      <div class="lbl">กก. CO₂ / ปี (ประมาณการจากอัตราวันนี้ × 250 วันทำการ)</div>
+      <div class="formula-box">CO₂ ลดได้ (กก.) = kWh ประหยัด × 0.4633</div>
+      <div class="lbl">Emission Factor กฟผ. 2567 · มาตรฐาน LESS ขององค์การบริหารจัดการก๊าซเรือนกระจก (TGO)</div>
+    </div>
+    <div class="line-mockup">
+      <div class="lm-title">📱 LINE รายงานเช้า — 08:00 น.</div>
+      <div class="lm-row"><span>สรุปเมื่อวาน</span></div>
+      <div class="lm-row"><span>ปิดครบ</span><b>19 เครื่อง</b></div>
+      <div class="lm-row"><span>ลืมปิด</span><b style="color:#FFB830">2 เครื่อง</b></div>
+      <div class="lm-row"><span>CO₂ ลด</span><b>0.8 กก.</b></div>
+      <div class="lm-row"><span>ประหยัด</span><b>42 บาท</b></div>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-alerts">
+    <div class="alert-log" id="alert-log"></div>
+  </div>
+
+  <div class="panel" id="panel-reports">
+    <div class="report-grid">
+      <div class="report-card">
+        <div class="rc-title">📊 รายงาน LESS ประจำเดือน</div>
+        <div class="rc-desc">สรุป CO₂ / kWh / ค่าไฟที่ประหยัดได้ พร้อมส่งหน่วยงานทุกเดือน ตามมาตรฐาน TGO</div>
+        <button>ดาวน์โหลด PDF (demo)</button>
+      </div>
+      <div class="report-card">
+        <div class="rc-title">⭐ รายงาน OT Hero</div>
+        <div class="rc-desc">สรุปรายชื่อผู้ทำงานล่วงเวลา พร้อมชั่วโมงสะสม สำหรับยกย่องและพิจารณาความดีความชอบ</div>
+        <button>ดูรายงานเต็ม (demo)</button>
+      </div>
+      <div class="report-card">
+        <div class="rc-title">⏱ รายงานเวลาทำงาน</div>
+        <div class="rc-desc">ชั่วโมงทำงานจริง vs Idle ต่อเครื่อง คำนวณจากข้อมูล InfluxDB ย้อนหลังได้ทุกวัน</div>
+        <button>ดูรายงานเต็ม (demo)</button>
+      </div>
+    </div>
+  </div>
 
   <footer>Smart PC Monitor v5.0 · PEA อ่าวลึก · กฟต.2 · LESS เรือนกระจก 2568 &nbsp;·&nbsp; Isolation Forest · InfluxDB · LINE Notify<br>หน้านี้เป็นการสาธิต (Demo) แสดงข้อมูลจำลองเพื่อการนำเสนอ ไม่ใช่ข้อมูลเรียลไทม์จริง</footer>
 </div>
 
+<div class="modal-overlay" id="pin-modal">
+  <div class="modal-box">
+    <h3 id="pin-modal-title">ยืนยันคำสั่ง</h3>
+    <p id="pin-modal-desc">กรุณายืนยันรหัส PIN ก่อนดำเนินการ (demo: ใช้รหัสอะไรก็ได้ 4 หลัก)</p>
+    <input class="modal-pin" id="pin-input" maxlength="4" placeholder="••••" inputmode="numeric">
+    <div class="modal-actions">
+      <button onclick="closeModal()">ยกเลิก</button>
+      <button class="confirm" onclick="confirmModal()">ยืนยัน</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
 <script>
-const pcs = [
-  {name:"SERVER", host:"DESKTOP-UDQANP0", user:"บานศักดิ์ พิลาภูริ์", dept:"ผปร.กฟส.อล.", status:"ok"},
+var pcs = [
+  {name:"SERVER", host:"DESKTOP-UDQANP0", user:"บานศักดิ์ พิลาภูริ์", dept:"ผปร.กฟส.อล.", status:"ok", isServer:true},
   {name:"PC", host:"S2AULCO04", user:"วริศรา ประไพ", dept:"ผงง.กฟส.อล.", status:"ok"},
   {name:"PC", host:"S2AULAF22", user:"อุษาลักษณ์ เกิดน้อย", dept:"ผงง.กฟส.อล.", status:"ok"},
-  {name:"PC", host:"S2AULAF23", user:"ศุภากร มนแวว", dept:"ผงง.กฟส.อล.", status:"idle", idleMin: 213},
-  {name:"PC", host:"S2AULAF25", user:"อรอนงค์ ผาน้อย", dept:"บบง.กฟส.อล.", status:"idle", idleMin: 302},
+  {name:"PC", host:"S2AULAF23", user:"ศุภากร มนแวว", dept:"ผงง.กฟส.อล.", status:"idle", idleMin: 227},
+  {name:"PC", host:"S2AULAF25", user:"อรอนงค์ ผาน้อย", dept:"บบง.กฟส.อล.", status:"idle", idleMin: 316},
   {name:"PC", host:"S2AULAF27", user:"พัชรียา เรียงสันเทียะ", dept:"ผบค.กฟส.อล.", status:"ok"},
   {name:"PC", host:"S2AULCM07", user:"สุรเชษฐ์ นาคะเกษม", dept:"ผมบ.กฟส.อล.", status:"ok"},
-  {name:"PC", host:"S2AULC084", user:"จรรจิรา แสงจันทร์", dept:"ลูกจ้าง", status:"idle", idleMin: 134},
+  {name:"PC", host:"S2AULC084", user:"จรรจิรา แสงจันทร์", dept:"ลูกจ้าง", status:"idle", idleMin: 148},
   {name:"PC", host:"S2AULC085", user:"รวิชัย ไหมสุข", dept:"ผปร.กฟส.อล.", status:"ok"},
-  {name:"PC", host:"S2AULC088", user:"ณัฐพล กุมารน้อย", dept:"ผปร.กฟส.อล.", status:"idle", idleMin: 424},
+  {name:"PC", host:"S2AULC088", user:"ณัฐพล กุมารน้อย", dept:"ผปร.กฟส.อล.", status:"idle", idleMin: 438},
   {name:"PC", host:"S2AULC089", user:"พงศธร เกตุบณ", dept:"ผปร.กฟส.อล.", status:"ok"},
   {name:"PC", host:"S2AULC011", user:"อติวิทย์ ทองลา", dept:"พงง.3", status:"ok"},
   {name:"notebook", host:"S2AULC03580", user:"บานศักดิ์ พิลาภูริ์", dept:"ผปร.กฟส.อล.", status:"ok"},
@@ -193,10 +351,10 @@ const pcs = [
   {name:"PC", host:"S2AULXX02", user:"นงคราญ ยศศิริ", dept:"ผปร.กฟส.อล.", status:"ok"},
   {name:"PC", host:"S2AULAF03", user:"สมชาย ใจดี", dept:"ผปร.กฟส.อล.", status:"ok"},
   {name:"PC", host:"S2AULCO09", user:"กมลวรรณ ศรีทอง", dept:"ผงง.กฟส.อล.", status:"ok"},
-  {name:"PC", host:"S2AULCO25", user:"ธีรพงษ์ แก้วมณี", dept:"ผบค.กฟส.อล.", status:"idle", idleMin: 22},
+  {name:"PC", host:"S2AULCO25", user:"ธีรพงษ์ แก้วมณี", dept:"ผบค.กฟส.อล.", status:"idle", idleMin: 22}
 ];
 
-const state = pcs.map(function(p) {
+var state = pcs.map(function(p) {
   var o = Object.assign({}, p);
   o.cpu = p.status === "idle" ? Math.random()*2 : Math.random()*45 + 3;
   o.ram = Math.random()*40 + 35;
@@ -204,49 +362,190 @@ const state = pcs.map(function(p) {
   return o;
 });
 
+var currentFilter = "all";
+var currentView = "grid";
+
 function accentFor(status) {
   if (status === "alert") return "#FF6B6B";
   if (status === "idle") return "#FFB830";
   return "#00D4AA";
 }
 
-function render() {
-  const grid = document.getElementById("pc-grid");
-  grid.innerHTML = state.map(p => {
-    const accent = accentFor(p.status);
-    const badge = p.status === "idle"
-      ? `<div class="pc-badge badge-idle">⏱ IDLE ${p.idleMin} นาที</div>`
-      : `<div class="pc-badge badge-ok">✓ ปกติ</div>`;
-    return `
-    <div class="pc-card" style="--accent:${accent}">
-      <div class="pc-head">
-        <div>
-          <div class="pc-name">${p.name}</div>
-          <div class="pc-host">${p.host}</div>
-        </div>
-        <div class="pc-dot"></div>
-      </div>
-      <div class="pc-info-row">👤 ${p.user}</div>
-      <div class="pc-info-row">🏢 ${p.dept}</div>
-      <div class="pc-metrics">
-        <div class="pc-metric-row"><span class="pc-metric-label">CPU</span><div class="pc-metric-bar"><div class="pc-metric-fill" style="width:${Math.min(p.cpu,100)}%;background:#00D4AA"></div></div><span class="pc-metric-val">${p.cpu.toFixed(1)}%</span></div>
-        <div class="pc-metric-row"><span class="pc-metric-label">RAM</span><div class="pc-metric-bar"><div class="pc-metric-fill" style="width:${Math.min(p.ram,100)}%;background:#4A9EFF"></div></div><span class="pc-metric-val">${p.ram.toFixed(1)}%</span></div>
-        <div class="pc-metric-row"><span class="pc-metric-label">Disk</span><div class="pc-metric-bar"><div class="pc-metric-fill" style="width:${Math.min(p.disk,100)}%;background:#8B5CF6"></div></div><span class="pc-metric-val">${p.disk.toFixed(1)}%</span></div>
-      </div>
-      ${badge}
-    </div>`;
-  }).join("");
+function pcMatchesFilter(p) {
+  if (currentFilter === "all") return true;
+  if (currentFilter === "idle") return p.status === "idle";
+  if (currentFilter === "alert") return p.status === "alert";
+  if (currentFilter === "ok") return p.status === "ok";
+  return true;
+}
 
-  const onlineCount = state.length;
-  const idleCount = state.filter(p => p.status === "idle").length;
-  const avgCpu = state.reduce((s,p) => s+p.cpu, 0) / state.length;
+function pcMatchesSearch(p) {
+  var q = document.getElementById("search-box").value.toLowerCase();
+  if (!q) return true;
+  return (p.host+p.user+p.dept).toLowerCase().indexOf(q) !== -1;
+}
+
+function cardHtml(p) {
+  var accent = accentFor(p.status);
+  var badge = p.status === "idle"
+    ? '<div class="pc-badge badge-idle">⏱ IDLE ' + p.idleMin + ' นาที</div>'
+    : '<div class="pc-badge badge-ok">✓ ปกติ</div>';
+  var actions = p.isServer ? '' : (
+    '<div class="pc-actions">' +
+    '<button class="pc-act-btn" onclick="singleAction(\'' + p.host + '\',\'ปิด\')">ปิด</button>' +
+    '<button class="pc-act-btn" onclick="singleAction(\'' + p.host + '\',\'ล็อค\')">ล็อค</button>' +
+    '<button class="pc-act-btn" onclick="singleAction(\'' + p.host + '\',\'ยกเลิก\')">ยกเลิก</button>' +
+    '</div>'
+  );
+  return (
+    '<div class="pc-card" style="--accent:' + accent + '">' +
+      '<div class="pc-head"><div><div class="pc-name">' + p.name + '</div><div class="pc-host">' + p.host + '</div></div><div class="pc-dot"></div></div>' +
+      '<div class="pc-info-row">👤 ' + p.user + '</div>' +
+      '<div class="pc-info-row">🏢 ' + p.dept + '</div>' +
+      '<div class="pc-metrics">' +
+        '<div class="pc-metric-row"><span class="pc-metric-label">CPU</span><div class="pc-metric-bar"><div class="pc-metric-fill" style="width:' + Math.min(p.cpu,100) + '%;background:#00D4AA"></div></div><span class="pc-metric-val">' + p.cpu.toFixed(1) + '%</span></div>' +
+        '<div class="pc-metric-row"><span class="pc-metric-label">RAM</span><div class="pc-metric-bar"><div class="pc-metric-fill" style="width:' + Math.min(p.ram,100) + '%;background:#4A9EFF"></div></div><span class="pc-metric-val">' + p.ram.toFixed(1) + '%</span></div>' +
+        '<div class="pc-metric-row"><span class="pc-metric-label">Disk</span><div class="pc-metric-bar"><div class="pc-metric-fill" style="width:' + Math.min(p.disk,100) + '%;background:#8B5CF6"></div></div><span class="pc-metric-val">' + p.disk.toFixed(1) + '%</span></div>' +
+      '</div>' + badge + actions +
+    '</div>'
+  );
+}
+
+function render() {
+  var filtered = state.filter(pcMatchesFilter).filter(pcMatchesSearch);
+  var gridEl = document.getElementById("pc-grid");
+  var groupedEl = document.getElementById("pc-grouped");
+
+  if (currentView === "group") {
+    gridEl.style.display = "none";
+    groupedEl.style.display = "block";
+    var depts = {};
+    filtered.forEach(function(p) { (depts[p.dept] = depts[p.dept] || []).push(p); });
+    var deptNames = Object.keys(depts).sort(function(a,b){ return depts[b].length - depts[a].length; });
+    groupedEl.innerHTML = deptNames.map(function(d) {
+      return '<div class="dept-section"><div class="dept-title">🏢 ' + d + ' <span class="dept-count">' + depts[d].length + ' เครื่อง</span></div>' +
+        '<div class="pc-grid">' + depts[d].map(cardHtml).join('') + '</div></div>';
+    }).join('');
+  } else {
+    gridEl.style.display = "flex";
+    groupedEl.style.display = "none";
+    gridEl.innerHTML = filtered.map(cardHtml).join('');
+  }
+
+  document.getElementById("pc-table-body").innerHTML = state.map(function(p) {
+    var chipStyle = p.status === "idle" ? "background:#3D2A00;color:#FFB830" : "background:#0A3020;color:#36D68A";
+    var chipText = p.status === "idle" ? "IDLE " + p.idleMin + " นาที" : "ปกติ";
+    return '<tr><td><b>' + p.name + '</b><br><span style="color:var(--muted);font-family:var(--mono);font-size:10.5px">' + p.host + '</span></td>' +
+      '<td>' + p.user + '</td><td>' + p.dept + '</td>' +
+      '<td>' + p.cpu.toFixed(1) + '%</td><td>' + p.ram.toFixed(1) + '%</td><td>' + p.disk.toFixed(1) + '%</td>' +
+      '<td><span class="status-chip" style="' + chipStyle + '">' + chipText + '</span></td></tr>';
+  }).join('');
+
+  var onlineCount = state.length;
+  var idleCount = state.filter(function(p){return p.status==="idle";}).length;
+  var avgCpu = state.reduce(function(s,p){return s+p.cpu;}, 0) / state.length;
   document.getElementById("k-online").textContent = onlineCount;
   document.getElementById("k-idle").textContent = idleCount;
   document.getElementById("k-cpu").textContent = avgCpu.toFixed(1) + "%";
+
+  updateBulkCount();
 }
 
+function updateBulkCount() {
+  var deptVal = document.getElementById("dept-select").value;
+  var targets = state.filter(function(p) {
+    if (p.isServer) return false;
+    return deptVal === "__ALL__" || p.dept === deptVal;
+  });
+  document.getElementById("bulk-count").textContent = targets.length + " เครื่อง (ไม่รวม SERVER)";
+}
+
+function populateDeptOptions() {
+  var depts = Array.from(new Set(pcs.map(function(p){return p.dept;}))).sort();
+  var sel = document.getElementById("dept-select");
+  sel.innerHTML = '<option value="__ALL__">ทั้งสำนักงาน</option>' + depts.map(function(d){ return '<option value="'+d+'">'+d+'</option>'; }).join('');
+}
+
+document.getElementById("tabs").addEventListener("click", function(e) {
+  if (!e.target.classList.contains("tab")) return;
+  Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(t){ t.classList.remove("active"); });
+  e.target.classList.add("active");
+  var tab = e.target.getAttribute("data-tab");
+  Array.prototype.forEach.call(document.querySelectorAll(".panel"), function(p){ p.classList.remove("active"); });
+  document.getElementById("panel-" + tab).classList.add("active");
+});
+
+Array.prototype.forEach.call(document.querySelectorAll(".filter-btn"), function(btn) {
+  btn.addEventListener("click", function() {
+    Array.prototype.forEach.call(document.querySelectorAll(".filter-btn"), function(b){ b.classList.remove("active"); });
+    btn.classList.add("active");
+    currentFilter = btn.getAttribute("data-filter");
+    render();
+  });
+});
+
+Array.prototype.forEach.call(document.querySelectorAll(".view-btn"), function(btn) {
+  btn.addEventListener("click", function() {
+    Array.prototype.forEach.call(document.querySelectorAll(".view-btn"), function(b){ b.classList.remove("active"); });
+    btn.classList.add("active");
+    currentView = btn.getAttribute("data-view");
+    render();
+  });
+});
+
+var pendingAction = null;
+
+function bulkAction(label) {
+  var deptVal = document.getElementById("dept-select").value;
+  var count = state.filter(function(p){ return !p.isServer && (deptVal === "__ALL__" || p.dept === deptVal); }).length;
+  pendingAction = { type: "bulk", label: label, count: count };
+  document.getElementById("pin-modal-title").textContent = "ยืนยัน: " + label + " (" + count + " เครื่อง)";
+  document.getElementById("pin-modal-desc").textContent = "จะส่งคำสั่ง \"" + label + "\" ไปที่ " + count + " เครื่อง — ไม่รวม SERVER (โหมด Demo: กรอกรหัสอะไรก็ได้ 4 หลัก)";
+  openModal();
+}
+function singleAction(host, label) {
+  pendingAction = { type: "single", label: label, host: host };
+  document.getElementById("pin-modal-title").textContent = "ยืนยัน: " + label + " " + host;
+  document.getElementById("pin-modal-desc").textContent = "จะส่งคำสั่ง \"" + label + "\" ไปที่เครื่อง " + host + " (โหมด Demo: กรอกรหัสอะไรก็ได้ 4 หลัก)";
+  openModal();
+}
+function openModal() {
+  document.getElementById("pin-input").value = "";
+  document.getElementById("pin-modal").classList.add("show");
+}
+function closeModal() { document.getElementById("pin-modal").classList.remove("show"); }
+function confirmModal() {
+  var pin = document.getElementById("pin-input").value;
+  if (pin.length !== 4) { showToast("⚠ กรอกรหัส PIN 4 หลัก"); return; }
+  closeModal();
+  if (pendingAction.type === "bulk") {
+    showToast("✅ ส่งคำสั่ง " + pendingAction.label + " ครบ " + pendingAction.count + " เครื่องแล้ว (demo)");
+  } else {
+    showToast("✅ ส่งคำสั่ง " + pendingAction.label + " ไปที่ " + pendingAction.host + " แล้ว (demo)");
+  }
+}
+function showToast(msg) {
+  var t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(function(){ t.classList.remove("show"); }, 2800);
+}
+
+var alertLog = [
+  {icon:"⏱", color:"#FFB830", text:"S2AULC088 (ณัฐพล กุมารน้อย) Idle เกิน 15 นาที", time:"วันนี้ 14:32"},
+  {icon:"⭐", color:"#FFD166", text:"OT Hero: บานศักดิ์ พิลาภูริ์ ทำงานล่วงเวลา 2.5 ชม.", time:"วันนี้ 18:07"},
+  {icon:"📋", color:"#00D4AA", text:"สรุปรอบ 30 นาที: 3 รายการแจ้งเตือน", time:"วันนี้ 13:30"},
+  {icon:"🔒", color:"#4A9EFF", text:"ล็อคหน้าจอ S2AULAF25 อัตโนมัติ (Idle เกินกำหนด)", time:"เมื่อวาน 17:45"},
+  {icon:"☀", color:"#00D4AA", text:"รายงานเช้า: ปิดครบ 19 เครื่อง ลืมปิด 2 เครื่อง", time:"เมื่อวาน 08:00"},
+  {icon:"⚠", color:"#FF6B6B", text:"Disk เต็ม 96% ที่ S2AULCO09", time:"2 วันก่อน 11:20"}
+];
+document.getElementById("alert-log").innerHTML = alertLog.map(function(a) {
+  return '<div class="alert-row"><div class="alert-icon" style="background:' + a.color + '22;color:' + a.color + '">' + a.icon + '</div>' +
+    '<div><div class="alert-text">' + a.text + '</div><div class="alert-time">' + a.time + '</div></div></div>';
+}).join('');
+
 function tick() {
-  state.forEach(p => {
+  state.forEach(function(p) {
     if (p.status === "idle") {
       p.cpu = Math.max(0, Math.min(3, p.cpu + (Math.random()-0.5)*0.6));
       p.idleMin += 1;
@@ -256,20 +555,19 @@ function tick() {
     p.ram = Math.max(20, Math.min(95, p.ram + (Math.random()-0.5)*3));
   });
   render();
-
-  const co2 = 12 + Math.random()*6;
-  const kwh = 26 + Math.random()*12;
+  var co2 = 12 + Math.random()*6;
+  var kwh = 26 + Math.random()*12;
   document.getElementById("k-co2").textContent = co2.toFixed(1);
   document.getElementById("k-baht").textContent = Math.round(kwh*4.5) + "฿";
   document.getElementById("i-co2today").textContent = co2.toFixed(1);
   document.getElementById("i-kwh").textContent = kwh.toFixed(1);
 }
-
 function updateClock() {
-  const now = new Date();
+  var now = new Date();
   document.getElementById("clock").textContent = now.toLocaleTimeString("th-TH", {hour12:false});
 }
 
+populateDeptOptions();
 render();
 updateClock();
 setInterval(tick, 4000);
