@@ -134,6 +134,9 @@
   .pc-badge { display: inline-block; margin-top: 10px; font-size: 10.5px; font-weight: 700; padding: 4px 10px; border-radius: 6px; }
   .badge-ok { background: #0A3020; color: var(--green); border: 1px solid #36D68A40; }
   .badge-idle { background: #3D2A00; color: var(--amber); border: 1px solid #FFB83040; }
+  .badge-off { background: #2A2A2A; color: #999; border: 1px solid #55555550; }
+  .pc-card.is-off { opacity: 0.5; }
+  .pc-card.is-off .pc-dot { background: #666 !important; }
   .pc-actions { display: flex; gap: 5px; margin-top: 10px; flex-wrap: wrap; }
   .pc-act-btn { flex: 1 1 auto; font-size: 9.5px; padding: 5px 6px; border-radius: 5px; border: 1px solid var(--border2); background: var(--surface); color: var(--muted); font-weight: 600; }
   .pc-act-btn:hover { border-color: var(--teal); color: var(--teal); }
@@ -290,6 +293,7 @@
           <button class="view-btn active" data-view="grid" title="Grid">▦</button>
           <button class="view-btn" data-view="group" title="แยกแผนก">🗂</button>
         </div>
+        <button class="filter-btn" onclick="doResetDemo()" title="รีเซ็ตข้อมูล demo กลับสู่สถานะเริ่มต้น">🔄 รีเซ็ต</button>
       </div>
     </div>
 
@@ -364,6 +368,7 @@
         <button class="lb-qbtn" onclick="sendQuick('นโยบาย')">📄 นโยบาย</button>
         <button class="lb-qbtn" onclick="sendQuick('คำสั่ง')">❓ คำสั่งทั้งหมด</button>
         <button class="lb-qbtn danger" onclick="sendQuick('ปิดทั้งหมด')">⚡ ปิด Idle ทั้งหมด</button>
+        <button class="lb-qbtn" onclick="sendQuick('รีเซ็ต')">🔄 รีเซ็ต demo</button>
       </div>
       <div class="lb-inputrow">
         <input class="lb-input" id="lb-input" placeholder="พิมพ์คำสั่ง เช่น สถานะ, idle, เวลาทำงาน..." onkeydown="if(event.key==='Enter')sendTyped()">
@@ -422,6 +427,7 @@ var currentFilter = "all";
 var currentView = "grid";
 
 function accentFor(status) {
+  if (status === "off") return "#666666";
   if (status === "alert") return "#FF6B6B";
   if (status === "idle") return "#FFB830";
   return "#00D4AA";
@@ -443,10 +449,13 @@ function pcMatchesSearch(p) {
 
 function cardHtml(p) {
   var accent = accentFor(p.status);
-  var badge = p.status === "idle"
+  var badge = p.status === "off"
+    ? '<div class="pc-badge badge-off">⏻ ปิดเครื่องแล้ว</div>'
+    : p.status === "idle"
     ? '<div class="pc-badge badge-idle">⏱ IDLE ' + p.idleMin + ' นาที</div>'
     : '<div class="pc-badge badge-ok">✓ ปกติ</div>';
-  var actions = p.isServer ? '' : (
+  var lockTag = p.locked ? '<span title="ล็อคหน้าจอ" style="margin-left:6px">🔒</span>' : '';
+  var actions = (p.isServer || p.status === "off") ? '' : (
     '<div class="pc-actions">' +
     '<button class="pc-act-btn" onclick="singleAction(\'' + p.host + '\',\'ปิด\')">ปิด</button>' +
     '<button class="pc-act-btn" onclick="singleAction(\'' + p.host + '\',\'ล็อค\')">ล็อค</button>' +
@@ -454,8 +463,8 @@ function cardHtml(p) {
     '</div>'
   );
   return (
-    '<div class="pc-card" style="--accent:' + accent + '">' +
-      '<div class="pc-head"><div><div class="pc-name">' + p.name + '</div><div class="pc-host">' + p.host + '</div></div><div class="pc-dot"></div></div>' +
+    '<div class="pc-card' + (p.status==="off" ? ' is-off' : '') + '" style="--accent:' + accent + '">' +
+      '<div class="pc-head"><div><div class="pc-name">' + p.name + lockTag + '</div><div class="pc-host">' + p.host + '</div></div><div class="pc-dot"></div></div>' +
       '<div class="pc-info-row">👤 ' + p.user + '</div>' +
       '<div class="pc-info-row">🏢 ' + p.dept + '</div>' +
       '<div class="pc-metrics">' +
@@ -468,7 +477,8 @@ function cardHtml(p) {
 }
 
 function render() {
-  var filtered = state.filter(pcMatchesFilter).filter(pcMatchesSearch);
+  var onlineState = state.filter(function(p){ return p.status !== "off"; });
+  var filtered = onlineState.filter(pcMatchesFilter).filter(pcMatchesSearch);
   var gridEl = document.getElementById("pc-grid");
   var groupedEl = document.getElementById("pc-grouped");
 
@@ -488,17 +498,29 @@ function render() {
     gridEl.innerHTML = filtered.map(cardHtml).join('');
   }
 
-  document.getElementById("pc-table-body").innerHTML = state.map(function(p) {
+  var offState = state.filter(function(p){ return p.status === "off"; });
+  var tableRows = onlineState.map(function(p) {
     var chipStyle = p.status === "idle" ? "background:#3D2A00;color:#FFB830" : "background:#0A3020;color:#36D68A";
     var chipText = p.status === "idle" ? "IDLE " + p.idleMin + " นาที" : "ปกติ";
     return '<tr><td><b>' + p.name + '</b><br><span style="color:var(--muted);font-family:var(--mono);font-size:10.5px">' + p.host + '</span></td>' +
       '<td>' + p.user + '</td><td>' + p.dept + '</td>' +
       '<td>' + p.cpu.toFixed(1) + '%</td><td>' + p.ram.toFixed(1) + '%</td><td>' + p.disk.toFixed(1) + '%</td>' +
       '<td><span class="status-chip" style="' + chipStyle + '">' + chipText + '</span></td></tr>';
-  }).join('');
+  });
+  if (offState.length) {
+    tableRows.push('<tr><td colspan="7" style="padding-top:16px;padding-bottom:8px;color:var(--muted);font-size:11px;border-bottom:1px solid var(--border)">⏻ ปิดเครื่องแล้ว / ออฟไลน์ (' + offState.length + ' เครื่อง)</td></tr>');
+    offState.forEach(function(p) {
+      tableRows.push('<tr style="opacity:.45"><td><b>' + p.name + '</b><br><span style="color:var(--muted);font-family:var(--mono);font-size:10.5px">' + p.host + '</span></td>' +
+        '<td>' + p.user + '</td><td>' + p.dept + '</td>' +
+        '<td>—</td><td>—</td><td>—</td>' +
+        '<td><span class="status-chip" style="background:#2A2A2A;color:#999">ออฟไลน์</span></td></tr>');
+    });
+  }
+  document.getElementById("pc-table-body").innerHTML = tableRows.join('');
 
-  var onlineCount = state.length;
+  var onlineCount = state.filter(function(p){return p.status!=="off";}).length;
   var idleCount = state.filter(function(p){return p.status==="idle";}).length;
+  var offCount = state.filter(function(p){return p.status==="off";}).length;
   var avgCpu = state.reduce(function(s,p){return s+p.cpu;}, 0) / state.length;
   document.getElementById("k-online").textContent = onlineCount;
   document.getElementById("k-idle").textContent = idleCount;
@@ -570,13 +592,50 @@ function openModal() {
   document.getElementById("pin-modal").classList.add("show");
 }
 function closeModal() { document.getElementById("pin-modal").classList.remove("show"); }
+function doResetDemo() {
+  state.forEach(function(p, i) {
+    var orig = pcs[i];
+    p.status = orig.status;
+    p.idleMin = orig.idleMin;
+    p.locked = false;
+    p.restarting = false;
+    p.cpu = orig.status === "idle" ? Math.random()*2 : Math.random()*45 + 3;
+  });
+  render();
+  showToast("🔄 รีเซ็ตข้อมูล demo กลับสู่สถานะเริ่มต้นแล้ว");
+}
+
+function applyActionToPc(p, label) {
+  if (label === "ปิด" || label === "บังคับปิด") {
+    p.status = "off"; p.cpu = 0; p.locked = false;
+  } else if (label === "ล็อค") {
+    p.locked = true;
+  } else if (label === "รีสตาร์ท") {
+    p.status = "off"; p.cpu = 0; p.locked = false; p.restarting = true;
+    setTimeout(function(){
+      p.status = "ok"; p.idleMin = 0; p.restarting = false;
+      p.cpu = Math.random()*30 + 5;
+      render(); showToast("🔄 " + p.host + " รีสตาร์ทเสร็จ กลับมาออนไลน์แล้ว");
+    }, 3500);
+  } else if (label === "ยกเลิก") {
+    if (p.status === "idle") { p.status = "ok"; p.idleMin = 0; }
+  }
+}
+
 function confirmModal() {
   var pin = document.getElementById("pin-input").value;
   if (pin.length !== 4) { showToast("⚠ กรอกรหัส PIN 4 หลัก"); return; }
   closeModal();
   if (pendingAction.type === "bulk") {
+    var deptVal = document.getElementById("dept-select").value;
+    var targets = state.filter(function(p){ return !p.isServer && (deptVal === "__ALL__" || p.dept === deptVal); });
+    targets.forEach(function(p){ applyActionToPc(p, pendingAction.label); });
+    render();
     showToast("✅ ส่งคำสั่ง " + pendingAction.label + " ครบ " + pendingAction.count + " เครื่องแล้ว (demo)");
   } else {
+    var target = state.find(function(p){ return p.host === pendingAction.host; });
+    if (target) applyActionToPc(target, pendingAction.label);
+    render();
     showToast("✅ ส่งคำสั่ง " + pendingAction.label + " ไปที่ " + pendingAction.host + " แล้ว (demo)");
   }
 }
@@ -602,6 +661,10 @@ document.getElementById("alert-log").innerHTML = alertLog.map(function(a) {
 
 function tick() {
   state.forEach(function(p) {
+    if (p.status === "off") {
+      p.cpu = 0;
+      return;
+    }
     if (p.status === "idle") {
       p.cpu = Math.max(0, Math.min(3, p.cpu + (Math.random()-0.5)*0.6));
       p.idleMin += 1;
@@ -695,8 +758,11 @@ function botReplyFor(textRaw) {
     }
     if (/^\d{4}$/.test(text)) {
       lbPendingConfirm = false;
-      var idleCount = state.filter(function(p){return p.status==="idle";}).length;
-      return "✅ ยืนยันสำเร็จ!\nส่งคำสั่งปิดเครื่อง Idle ทั้งหมด " + idleCount + " เครื่องแล้วครับ\n(โหมด Demo — ไม่ได้สั่งเครื่องจริง)";
+      var idlePcsNow = state.filter(function(p){return p.status==="idle";});
+      var idleCount = idlePcsNow.length;
+      idlePcsNow.forEach(function(p){ p.status = "off"; p.cpu = 0; });
+      render();
+      return "✅ ยืนยันสำเร็จ!\nส่งคำสั่งปิดเครื่อง Idle ทั้งหมด " + idleCount + " เครื่องแล้วครับ\n(โหมด Demo — ลองไปดูที่แท็บ \"ภาพรวม\" เครื่องที่ปิดจะหายไปจากหน้าจอเลย เหมือนของจริงที่ Agent หยุดส่งข้อมูลเมื่อเครื่องปิด)";
     }
     return "⚠️ กรุณาพิมพ์รหัส PIN 4 หลัก หรือพิมพ์ \"ยกเลิก\"";
   }
@@ -749,6 +815,11 @@ function botReplyFor(textRaw) {
     var idleCount = state.filter(function(p){return p.status==="idle";}).length;
     lbPendingConfirm = true;
     return "⚠️ ยืนยันปิดเครื่อง Idle ทั้งหมด (" + idleCount + " เครื่อง)\nพิมพ์รหัส PIN 4 หลัก เพื่อยืนยัน\nหรือพิมพ์ \"ยกเลิก\"\n\n(โหมด Demo: ใส่ตัวเลข 4 หลักอะไรก็ได้)";
+  }
+
+  if (lower === "รีเซ็ต" || lower === "reset") {
+    doResetDemo();
+    return "🔄 รีเซ็ตข้อมูล demo กลับสู่สถานะเริ่มต้นแล้วครับ";
   }
 
   return "❓ ไม่เข้าใจคำสั่ง \"" + escapeHtml(text) + "\"\nพิมพ์ \"คำสั่ง\" เพื่อดูเมนูทั้งหมด";
