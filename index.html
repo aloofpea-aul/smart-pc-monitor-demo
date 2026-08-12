@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart PC Monitor — Demo</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    font-family: Tahoma, "Leelawadee UI", "Segoe UI", sans-serif;
+    background: #080E1A;
+    color: #E8F0F8;
+    min-height: 100vh;
+  }
+  :root {
+    --bg:#080E1A; --surface:#0D1524; --card:#101D30; --border:#1A2E48; --border2:#243D5C;
+    --teal:#00D4AA; --teal2:#00A882; --tealDim:#003D30;
+    --blue:#4A9EFF; --amber:#FFB830; --green:#36D68A; --gold:#FFD166;
+    --white:#E8F0F8; --muted:#7A96BC; --mono: 'Consolas', monospace;
+  }
+  .wrap { max-width: 1400px; margin: 0 auto; padding: 20px; }
+
+  .demo-badge {
+    position: fixed; top: 14px; right: 14px; z-index: 50;
+    background: #3D2A00; border: 1px solid var(--gold); color: var(--gold);
+    font-family: var(--mono); font-size: 12px; font-weight: 700;
+    padding: 6px 14px; border-radius: 20px; letter-spacing: 1px;
+  }
+
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 0 18px; border-bottom: 1px solid var(--border);
+    margin-bottom: 18px; flex-wrap: wrap; gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-icon {
+    width: 40px; height: 40px; border-radius: 11px;
+    background: linear-gradient(135deg, var(--teal), var(--blue));
+    display: flex; align-items: center; justify-content: center;
+  }
+  .brand-icon svg { width: 22px; height: 22px; }
+  .brand-text .name { font-size: 17px; font-weight: 700; color: var(--white); }
+  .brand-text .sub { font-size: 11.5px; color: var(--muted); }
+  .header-right { display: flex; align-items: center; gap: 10px; }
+  .live-pill {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--tealDim); border: 1px solid var(--teal2);
+    border-radius: 20px; padding: 5px 13px;
+    font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--teal);
+  }
+  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); animation: pulse 1.6s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.35} }
+  .clock { font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
+
+  .tabs { display: flex; gap: 4px; margin-bottom: 16px; flex-wrap: wrap; }
+  .tab {
+    padding: 8px 16px; border-radius: 8px; font-size: 13px; color: var(--muted);
+    border: 1px solid transparent; cursor: default;
+  }
+  .tab.active { background: var(--surface); border-color: var(--border2); color: var(--white); font-weight: 600; }
+
+  .kpi-grid { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+    flex: 1 1 150px; min-width: 150px;
+  }
+  .kpi .lbl { font-size: 11.5px; color: var(--muted); margin-bottom: 8px; }
+  .kpi .val { font-family: var(--mono); font-size: 24px; font-weight: 700; }
+  .kpi .sub { font-size: 10.5px; color: var(--muted); margin-top: 4px; }
+  .c-white{color:var(--white)} .c-amber{color:var(--amber)} .c-red{color:#FF6B6B} .c-blue{color:var(--blue)} .c-teal{color:var(--teal)} .c-gold{color:var(--gold)}
+
+  .impact-band {
+    background: linear-gradient(135deg, #061A10 0%, #0A2818 55%, #061A10 100%);
+    border: 1px solid #1A4A2A; border-radius: 12px; padding: 16px 24px; margin-bottom: 18px;
+    display: flex; flex-wrap: wrap; gap: 16px; text-align: center;
+  }
+  .impact-band > div { flex: 1 1 140px; }
+  .impact-band .val { font-family: var(--mono); font-size: 22px; font-weight: 700; color: #6EE7B7; }
+  .impact-band .lbl { font-size: 11px; color: #A8C8B8; margin-top: 4px; }
+
+  .toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+  .filters { display: flex; gap: 6px; }
+  .filter-btn { padding: 7px 15px; border-radius: 7px; background: var(--card); border: 1px solid var(--border2); color: var(--muted); font-size: 12.5px; }
+  .filter-btn.active { background: var(--teal); color: #062A22; font-weight: 700; border-color: var(--teal); }
+  .search { background: var(--surface); border: 1px solid var(--border2); border-radius: 8px; padding: 8px 14px; color: var(--muted); font-size: 12.5px; width: 220px; }
+
+  .pc-grid { display: flex; flex-wrap: wrap; gap: 14px; }
+  .pc-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 13px; padding: 16px;
+    position: relative; overflow: hidden;
+    flex: 1 1 220px; min-width: 220px; max-width: 280px;
+  }
+  .pc-card::before { content:''; position:absolute; top:0; left:0; width:100%; height:3px; background: var(--accent); }
+  .pc-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+  .pc-name { font-size: 14.5px; font-weight: 700; color: var(--white); }
+  .pc-host { font-family: var(--mono); font-size: 10.5px; color: var(--muted); margin-top: 1px; }
+  .pc-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); margin-top: 3px; }
+  .pc-info-row { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+  .pc-metrics { margin-top: 10px; }
+  .pc-metric-row { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+  .pc-metric-label { font-family: var(--mono); font-size: 10px; color: var(--muted); width: 26px; }
+  .pc-metric-bar { flex: 1; height: 5px; border-radius: 3px; background: #1E3050; overflow: hidden; }
+  .pc-metric-fill { height: 100%; border-radius: 3px; transition: width .6s ease; }
+  .pc-metric-val { font-family: var(--mono); font-size: 10px; width: 32px; text-align: right; }
+  .pc-badge { display: inline-block; margin-top: 10px; font-size: 10.5px; font-weight: 700; padding: 4px 10px; border-radius: 6px; }
+  .badge-ok { background: #0A3020; color: var(--green); border: 1px solid #36D68A40; }
+  .badge-idle { background: #3D2A00; color: var(--amber); border: 1px solid #FFB83040; }
+
+  footer { text-align: center; padding: 26px 0 10px; font-size: 11px; color: var(--muted); }
+
+  @media (max-width: 900px) {
+    .kpi { flex: 1 1 30%; }
+  }
+  @media (max-width: 520px) {
+    .kpi { flex: 1 1 45%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="demo-badge">◆ DEMO MODE — ข้อมูลจำลอง</div>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="brand-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M13 2L4.5 13.5H11L10 22L19 10H12.5L13 2Z" fill="#080E1A"/></svg></div>
+      <div class="brand-text">
+        <div class="name">Smart PC Monitor</div>
+        <div class="sub">PEA อ่าวลึก · กฟต.2 · อัปเดตทุก 5 วิ</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="live-pill"><span class="live-dot"></span>LIVE DEMO</div>
+      <div class="clock" id="clock">--:--:--</div>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <div class="tab active">ภาพรวม</div>
+    <div class="tab">รายการ PC</div>
+    <div class="tab">LESS CO₂</div>
+    <div class="tab">แจ้งเตือน</div>
+    <div class="tab">รายงาน</div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi"><div class="lbl">Online</div><div class="val c-white" id="k-online">18</div><div class="sub">Idle 4 · Alert 0</div></div>
+    <div class="kpi"><div class="lbl">Idle เกิน 15 นาที</div><div class="val c-amber" id="k-idle">4</div><div class="sub">รอสั่งการ</div></div>
+    <div class="kpi"><div class="lbl">Alert / Anomaly</div><div class="val c-red">0</div><div class="sub">ML ตรวจพบ</div></div>
+    <div class="kpi"><div class="lbl">CPU เฉลี่ย</div><div class="val c-blue" id="k-cpu">7.2%</div><div class="sub">ทั้งระบบ</div></div>
+    <div class="kpi"><div class="lbl">CO₂ ลดได้วันนี้</div><div class="val c-teal" id="k-co2">14.9</div><div class="sub">กก.</div></div>
+    <div class="kpi"><div class="lbl">ค่าไฟวันนี้</div><div class="val c-gold" id="k-baht">142฿</div><div class="sub">บาท (คาดการณ์)</div></div>
+  </div>
+
+  <div class="impact-band">
+    <div><div class="val" id="i-co2today">14.9</div><div class="lbl">CO₂ วันนี้ (กก.)</div></div>
+    <div><div class="val">3,725</div><div class="lbl">CO₂ ปีนี้ (กก.)</div></div>
+    <div><div class="val">368.8</div><div class="lbl">เทียบต้นไม้ (ต้น)</div></div>
+    <div><div class="val" id="i-kwh">32.1</div><div class="lbl">kWh ประหยัด</div></div>
+  </div>
+
+  <div class="toolbar">
+    <div class="filters">
+      <div class="filter-btn active">ทั้งหมด</div>
+      <div class="filter-btn">Idle</div>
+      <div class="filter-btn">Alert</div>
+      <div class="filter-btn">ปกติ</div>
+    </div>
+    <input class="search" placeholder="ค้นหาชื่อ / แผนก..." disabled>
+  </div>
+
+  <div class="pc-grid" id="pc-grid"></div>
+
+  <footer>Smart PC Monitor v5.0 · PEA อ่าวลึก · กฟต.2 · LESS เรือนกระจก 2568 &nbsp;·&nbsp; Isolation Forest · InfluxDB · LINE Notify<br>หน้านี้เป็นการสาธิต (Demo) แสดงข้อมูลจำลองเพื่อการนำเสนอ ไม่ใช่ข้อมูลเรียลไทม์จริง</footer>
+</div>
+
+<script>
+const pcs = [
+  {name:"SERVER", host:"DESKTOP-UDQANP0", user:"บานศักดิ์ พิลาภูริ์", dept:"ผปร.กฟส.อล.", status:"ok"},
+  {name:"PC", host:"S2AULCO04", user:"วริศรา ประไพ", dept:"ผงง.กฟส.อล.", status:"ok"},
+  {name:"PC", host:"S2AULAF22", user:"อุษาลักษณ์ เกิดน้อย", dept:"ผงง.กฟส.อล.", status:"ok"},
+  {name:"PC", host:"S2AULAF23", user:"ศุภากร มนแวว", dept:"ผงง.กฟส.อล.", status:"idle", idleMin: 213},
+  {name:"PC", host:"S2AULAF25", user:"อรอนงค์ ผาน้อย", dept:"บบง.กฟส.อล.", status:"idle", idleMin: 302},
+  {name:"PC", host:"S2AULAF27", user:"พัชรียา เรียงสันเทียะ", dept:"ผบค.กฟส.อล.", status:"ok"},
+  {name:"PC", host:"S2AULCM07", user:"สุรเชษฐ์ นาคะเกษม", dept:"ผมบ.กฟส.อล.", status:"ok"},
+  {name:"PC", host:"S2AULC084", user:"จรรจิรา แสงจันทร์", dept:"ลูกจ้าง", status:"idle", idleMin: 134},
+  {name:"PC", host:"S2AULC085", user:"รวิชัย ไหมสุข", dept:"ผปร.กฟส.อล.", status:"ok"},
+  {name:"PC", host:"S2AULC088", user:"ณัฐพล กุมารน้อย", dept:"ผปร.กฟส.อล.", status:"idle", idleMin: 424},
+  {name:"PC", host:"S2AULC089", user:"พงศธร เกตุบณ", dept:"ผปร.กฟส.อล.", status:"ok"},
+  {name:"PC", host:"S2AULC011", user:"อติวิทย์ ทองลา", dept:"พงง.3", status:"ok"},
+  {name:"notebook", host:"S2AULC03580", user:"บานศักดิ์ พิลาภูริ์", dept:"ผปร.กฟส.อล.", status:"ok"},
+  {name:"PC", host:"S2AULXX003", user:"พุฒลงค์ เมืองด้วง", dept:"พงง.4", status:"ok"},
+  {name:"PC", host:"S2AULXX02", user:"นงคราญ ยศศิริ", dept:"ผปร.กฟส.อล.", status:"ok"},
+  {name:"PC", host:"S2AULAF03", user:"สมชาย ใจดี", dept:"ผปร.กฟส.อล.", status:"ok"},
+  {name:"PC", host:"S2AULCO09", user:"กมลวรรณ ศรีทอง", dept:"ผงง.กฟส.อล.", status:"ok"},
+  {name:"PC", host:"S2AULCO25", user:"ธีรพงษ์ แก้วมณี", dept:"ผบค.กฟส.อล.", status:"idle", idleMin: 22},
+];
+
+const state = pcs.map(function(p) {
+  var o = Object.assign({}, p);
+  o.cpu = p.status === "idle" ? Math.random()*2 : Math.random()*45 + 3;
+  o.ram = Math.random()*40 + 35;
+  o.disk = Math.random()*40 + 45;
+  return o;
+});
+
+function accentFor(status) {
+  if (status === "alert") return "#FF6B6B";
+  if (status === "idle") return "#FFB830";
+  return "#00D4AA";
+}
+
+function render() {
+  const grid = document.getElementById("pc-grid");
+  grid.innerHTML = state.map(p => {
+    const accent = accentFor(p.status);
+    const badge = p.status === "idle"
+      ? `<div class="pc-badge badge-idle">⏱ IDLE ${p.idleMin} นาที</div>`
+      : `<div class="pc-badge badge-ok">✓ ปกติ</div>`;
+    return `
+    <div class="pc-card" style="--accent:${accent}">
+      <div class="pc-head">
+        <div>
+          <div class="pc-name">${p.name}</div>
+          <div class="pc-host">${p.host}</div>
+        </div>
+        <div class="pc-dot"></div>
+      </div>
+      <div class="pc-info-row">👤 ${p.user}</div>
+      <div class="pc-info-row">🏢 ${p.dept}</div>
+      <div class="pc-metrics">
+        <div class="pc-metric-row"><span class="pc-metric-label">CPU</span><div class="pc-metric-bar"><div class="pc-metric-fill" style="width:${Math.min(p.cpu,100)}%;background:#00D4AA"></div></div><span class="pc-metric-val">${p.cpu.toFixed(1)}%</span></div>
+        <div class="pc-metric-row"><span class="pc-metric-label">RAM</span><div class="pc-metric-bar"><div class="pc-metric-fill" style="width:${Math.min(p.ram,100)}%;background:#4A9EFF"></div></div><span class="pc-metric-val">${p.ram.toFixed(1)}%</span></div>
+        <div class="pc-metric-row"><span class="pc-metric-label">Disk</span><div class="pc-metric-bar"><div class="pc-metric-fill" style="width:${Math.min(p.disk,100)}%;background:#8B5CF6"></div></div><span class="pc-metric-val">${p.disk.toFixed(1)}%</span></div>
+      </div>
+      ${badge}
+    </div>`;
+  }).join("");
+
+  const onlineCount = state.length;
+  const idleCount = state.filter(p => p.status === "idle").length;
+  const avgCpu = state.reduce((s,p) => s+p.cpu, 0) / state.length;
+  document.getElementById("k-online").textContent = onlineCount;
+  document.getElementById("k-idle").textContent = idleCount;
+  document.getElementById("k-cpu").textContent = avgCpu.toFixed(1) + "%";
+}
+
+function tick() {
+  state.forEach(p => {
+    if (p.status === "idle") {
+      p.cpu = Math.max(0, Math.min(3, p.cpu + (Math.random()-0.5)*0.6));
+      p.idleMin += 1;
+    } else {
+      p.cpu = Math.max(0, Math.min(95, p.cpu + (Math.random()-0.5)*8));
+    }
+    p.ram = Math.max(20, Math.min(95, p.ram + (Math.random()-0.5)*3));
+  });
+  render();
+
+  const co2 = 12 + Math.random()*6;
+  const kwh = 26 + Math.random()*12;
+  document.getElementById("k-co2").textContent = co2.toFixed(1);
+  document.getElementById("k-baht").textContent = Math.round(kwh*4.5) + "฿";
+  document.getElementById("i-co2today").textContent = co2.toFixed(1);
+  document.getElementById("i-kwh").textContent = kwh.toFixed(1);
+}
+
+function updateClock() {
+  const now = new Date();
+  document.getElementById("clock").textContent = now.toLocaleTimeString("th-TH", {hour12:false});
+}
+
+render();
+updateClock();
+setInterval(tick, 4000);
+setInterval(updateClock, 1000);
+</script>
+
+</body>
+</html>
